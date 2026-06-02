@@ -1,0 +1,196 @@
+<div class="pm-app">
+  <!-- Layout -->
+  <aside class="pm-sidebar">
+    <div class="pm-sidebar-logo">P</div>
+    <nav class="pm-sidebar-nav">
+      <button class="pm-nav-item active" title="Transfers"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left-right"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg></button>
+      <button class="pm-nav-item" title="Customers"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button>
+      <button class="pm-nav-item" title="Banks"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-building-2"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg></button>
+    </nav>
+  </aside>
+
+  <div class="pm-main">
+    <header class="pm-header">
+      <div class="pm-header-title">
+        <h1>Transfer Overview</h1>
+        <p>Real-time money movement across your connected banks</p>
+      </div>
+      <div class="pm-header-actions">
+        <button class="pm-header-btn" (click)="openModal('notifications')">🔔</button>
+        <button class="pm-profile-btn" (click)="openModal('profile')">
+          <div class="pm-avatar">JM</div>
+          <div class="pm-profile-info">
+            <div class="name">Joseph Mwangi</div>
+            <div class="role">Admin</div>
+          </div>
+        </button>
+      </div>
+    </header>
+
+    <main class="pm-content">
+      <!-- KPI -->
+      <div class="pm-kpi-grid">
+        <div class="pm-kpi-main">
+          <div class="pm-kpi-label"><span>Total Balance</span></div>
+          <div class="pm-kpi-amount">${{ kpiMetrics.totalBalance.amount }}</div>
+        </div>
+        <div class="pm-kpi-small v1">
+          <div class="pm-kpi-name">Volume Today</div>
+          <div class="pm-kpi-value">${{ kpiMetrics.volume.amount }}K</div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="pm-card-title">Quick Actions</div>
+      <div class="pm-quick-grid">
+        <button class="pm-quick-btn primary" (click)="openModal('newTransfer')">
+          <div class="name">Send Money</div>
+          <div class="desc">To person or bank</div>
+        </button>
+        <button class="pm-quick-btn" (click)="openModal('mpesaSTK')">
+          <div class="name">M-Pesa STK Push</div>
+          <div class="desc">Request to phone</div>
+        </button>
+        <button class="pm-quick-btn" (click)="openModal('bulkUpload')">
+          <div class="name">Bulk Upload</div>
+          <div class="desc">CSV batch transfers</div>
+        </button>
+        <button class="pm-quick-btn" (click)="openModal('fxExchange')">
+          <div class="name">FX Exchange</div>
+          <div class="desc">Mid-market rates</div>
+        </button>
+      </div>
+      
+      <!-- Placeholder for other dashboard components (Rails, Queue, etc) -->
+      <div class="pm-card" style="margin-top: 24px">
+        <div class="pm-card-header">
+          <div class="pm-card-title">Recent Transactions</div>
+        </div>
+        <table class="pm-table">
+          <thead><tr><th>Reference</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let t of transactions" (click)="openModal('transactionDetail', t)" style="cursor: pointer">
+              <td class="ref">{{t.reference}}</td>
+              <td class="amt">{{t.currency}} {{t.amount}}</td>
+              <td><span class="pm-status-pill" [ngClass]="t.status">{{t.status}}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <!-- TOASTS -->
+  <div class="pm-toast-wrap">
+    <div *ngFor="let t of toasts" class="pm-toast" [ngClass]="t.type">
+      <div style="flex: 1; font-size: 13px">{{t.msg}}</div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       IN-PAGE MODALS
+       ============================================================ -->
+
+  <!-- Modal Backdrop -->
+  <div class="pm-modal-backdrop" *ngIf="modalId" (click)="closeModal()">
+    
+    <!-- MODAL 1: New Transfer -->
+    <div class="pm-modal lg" *ngIf="modalId === 'newTransfer'" (click)="$event.stopPropagation()">
+      <div class="pm-modal-head">
+        <div class="title">Send Money</div>
+        <button class="pm-modal-close" (click)="closeModal()">X</button>
+      </div>
+      <div class="pm-modal-body">
+        <div class="pm-steps">
+          <div class="pm-step" [ngClass]="{'active': transferStep === 0, 'done': transferStep > 0}"><div class="num">1</div><div class="lbl">Amount</div></div>
+          <div class="pm-step" [ngClass]="{'active': transferStep === 1, 'done': transferStep > 1}"><div class="num">2</div><div class="lbl">Recipient</div></div>
+          <div class="pm-step" [ngClass]="{'active': transferStep === 2, 'done': transferStep > 2}"><div class="num">3</div><div class="lbl">Review</div></div>
+          <div class="pm-step" [ngClass]="{'active': transferStep === 3, 'done': transferStep > 3}"><div class="num">4</div><div class="lbl">Security</div></div>
+          <div class="pm-step" [ngClass]="{'active': transferStep === 4, 'done': transferStep > 4}"><div class="num">5</div><div class="lbl">Confirm</div></div>
+        </div>
+
+        <div *ngIf="transferStep === 0">
+          <label class="pm-form-label">Amount</label>
+          <input class="pm-form-input" [(ngModel)]="transferForm.amount" placeholder="0.00" />
+        </div>
+        
+        <div *ngIf="transferStep === 3" style="text-align: center">
+          <h4>Enter Security PIN</h4>
+          <div class="pm-pin-display">
+            <div class="pm-pin-dot" [class.filled]="transferPin.length > 0" [class.error]="transferPinError"></div>
+            <div class="pm-pin-dot" [class.filled]="transferPin.length > 1" [class.error]="transferPinError"></div>
+            <div class="pm-pin-dot" [class.filled]="transferPin.length > 2" [class.error]="transferPinError"></div>
+            <div class="pm-pin-dot" [class.filled]="transferPin.length > 3" [class.error]="transferPinError"></div>
+            <div class="pm-pin-dot" [class.filled]="transferPin.length > 4" [class.error]="transferPinError"></div>
+            <div class="pm-pin-dot" [class.filled]="transferPin.length > 5" [class.error]="transferPinError"></div>
+          </div>
+          <div class="pm-keypad">
+            <button class="pm-key" (click)="handlePinKey('1')">1</button>
+            <button class="pm-key" (click)="handlePinKey('2')">2</button>
+            <button class="pm-key" (click)="handlePinKey('3')">3</button>
+            <button class="pm-key" (click)="handlePinKey('4')">4</button>
+            <button class="pm-key" (click)="handlePinKey('5')">5</button>
+            <button class="pm-key" (click)="handlePinKey('6')">6</button>
+            <button class="pm-key" (click)="handlePinKey('7')">7</button>
+            <button class="pm-key" (click)="handlePinKey('8')">8</button>
+            <button class="pm-key" (click)="handlePinKey('9')">9</button>
+            <button class="pm-key special" (click)="closeModal()">Cancel</button>
+            <button class="pm-key" (click)="handlePinKey('0')">0</button>
+            <button class="pm-key special" (click)="backTransferPin()">Back</button>
+          </div>
+        </div>
+
+        <div *ngIf="transferStep === 4" style="text-align: center">
+          <h3>Transfer Confirmed</h3>
+          <p>Reference: PM26KE1234</p>
+        </div>
+      </div>
+      <div class="pm-modal-foot">
+        <div class="left">Step {{transferStep + 1}} of 5</div>
+        <div class="right">
+          <button *ngIf="transferStep > 0 && transferStep < 3" class="pm-btn secondary" (click)="transferStep = transferStep - 1">Back</button>
+          <button *ngIf="transferStep < 3" class="pm-btn primary" (click)="transferStep = transferStep + 1">Continue</button>
+          <button *ngIf="transferStep === 4" class="pm-btn primary" (click)="closeModal(); showToastMsg('Transfer complete')">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 2: M-Pesa STK -->
+    <div class="pm-modal md" *ngIf="modalId === 'mpesaSTK'" (click)="$event.stopPropagation()">
+      <div class="pm-modal-head">
+        <div class="title">M-Pesa STK Push</div>
+        <button class="pm-modal-close" (click)="closeModal()">X</button>
+      </div>
+      <div class="pm-modal-body">
+        <div *ngIf="!mpesaSent">
+          <label class="pm-form-label">Phone</label>
+          <input class="pm-form-input" [(ngModel)]="mpesaPhone" />
+          <br><br>
+          <label class="pm-form-label">Amount</label>
+          <input class="pm-form-input" [(ngModel)]="mpesaAmount" />
+        </div>
+        <div *ngIf="mpesaSent" style="text-align: center">
+          <h3>STK Push Sent</h3>
+          <p>Waiting for customer to enter PIN.</p>
+        </div>
+      </div>
+      <div class="pm-modal-foot">
+        <div class="right">
+          <button class="pm-btn secondary" (click)="closeModal()">Cancel</button>
+          <button *ngIf="!mpesaSent" class="pm-btn success" (click)="sendMpesa()">Send Request</button>
+          <button *ngIf="mpesaSent" class="pm-btn primary" (click)="closeModal()">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Other modals follow similar *ngIf pattern -->
+    <div class="pm-modal md" *ngIf="modalId === 'profile'" (click)="$event.stopPropagation()">
+      <div class="pm-modal-head"><div class="title">Profile</div><button class="pm-modal-close" (click)="closeModal()">X</button></div>
+      <div class="pm-modal-body" style="text-align: center">
+        <h3>{{adminUser.name}}</h3>
+        <p>{{adminUser.role}}</p>
+      </div>
+    </div>
+
+  </div>
+</div>
